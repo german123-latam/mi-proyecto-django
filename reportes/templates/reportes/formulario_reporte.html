@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Pedidos - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h2 class="mb-0">Generar Reporte de Pedidos</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Selecciona un rango de fechas para generar el reporte en formato Excel.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-file-earmark-excel me-2"></i>Generar y Descargar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

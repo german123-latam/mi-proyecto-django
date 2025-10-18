@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Panel Principal - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5">Panel Principal</h1>
+        <p class="lead text-muted">Selecciona un módulo para empezar a gestionar el restaurante.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'lista_pedidos' %}" class="card text-decoration-none shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-receipt-cutoff" style="font-size: 3rem; color: #0d6efd;"></i>
+                    <h5 class="card-title mt-3">Pedidos</h5>
+                    <p class="card-text small text-muted">Gestionar órdenes y mesas.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'lista_productos' %}" class="card text-decoration-none shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-box-seam" style="font-size: 3rem; color: #198754;"></i>
+                    <h5 class="card-title mt-3">Inventario</h5>
+                    <p class="card-text small text-muted">Controlar stock y productos.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'lista_usuarios' %}" class="card text-decoration-none shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-people" style="font-size: 3rem; color: #ffc107;"></i>
+                    <h5 class="card-title mt-3">Usuarios</h5>
+                    <p class="card-text small text-muted">Administrar roles y accesos.</p>
+                </div>
+            </a>
+        </div>
+<div class="col-md-4 col-lg-3">
+    <a href="{% url 'vista_reporte_pedidos' %}" class="card text-decoration-none shadow-sm h-100 text-center">
+        <div class="card-body">
+            <i class="bi bi-graph-up-arrow" style="font-size: 3rem; color: #6f42c1;"></i>
+            <h5 class="card-title mt-3">Reportes</h5>
+            <p class="card-text small text-muted">Generar informes de ventas.</p>
+        </div>
+    </a>
+</div>
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'lista_auditoria' %}" class="card text-decoration-none shadow-sm h-100 text-center">
+                <div class="card-body">
+                    <i class="bi bi-shield-check" style="font-size: 3rem; color: #dc3545;"></i>
+                    <h5 class="card-title mt-3">Auditoría</h5>
+                    <p class="card-text small text-muted">Revisar registros del sistema.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

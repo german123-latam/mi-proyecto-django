@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Acción - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="card shadow-sm border-{% if usuario_objetivo.is_active %}danger{% else %}success{% endif %}">
+                <div class="card-body p-5">
+                    {% if usuario_objetivo.is_active %}
+                        <h2 class="card-title">¿Estás seguro?</h2>
+                        <p class="lead">
+                            Estás a punto de <strong>desactivar</strong> al usuario <strong>{{ usuario_objetivo.username }}</strong>.
+                        </p>
+                        <p>El usuario no podrá iniciar sesión hasta que sea reactivado.</p>
+                    {% else %}
+                        <h2 class="card-title">Confirmar Reactivación</h2>
+                        <p class="lead">
+                            Vas a <strong>reactivar</strong> al usuario <strong>{{ usuario_objetivo.username }}</strong>.
+                        </p>
+                        <p>El usuario podrá volver a iniciar sesión en el sistema.</p>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary mt-3">No, cancelar</a>
+                        <button type="submit" class="btn btn-{% if usuario_objetivo.is_active %}danger{% else %}success{% endif %} mt-3">
+                            Sí, {% if usuario_objetivo.is_active %}desactivar{% else %}reactivar{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

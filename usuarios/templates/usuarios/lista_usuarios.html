@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Usuarios - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Gestión de Usuarios</h1>
+        <a href="{% url 'crear_usuario' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle-fill me-2"></i>Crear Nuevo Usuario
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre Completo</th>
+                            <th>Correo Electrónico</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td><strong>{{ usuario.username }}</strong></td>
+                            <td>{{ usuario.get_full_name|default:"No especificado" }}</td>
+                            <td>{{ usuario.email|default:"No especificado" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ usuario.groups.first.name|default:"Sin rol" }}</span>
+                            </td>
+                            <td>
+                                {% if usuario.is_active %}
+                                    <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'editar_usuario' pk=usuario.pk %}" class="btn btn-sm btn-outline-primary me-2">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                a>
+                                <a href="{% url 'desactivar_reactivar_usuario' pk=usuario.pk %}" class="btn btn-sm {% if usuario.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                    {% if usuario.is_active %}
+                                        <i class="bi bi-person-x"></i> Desactivar
+                                    {% else %}
+                                        <i class="bi bi-person-check"></i> Reactivar
+                                    {% endif %}
+                                a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

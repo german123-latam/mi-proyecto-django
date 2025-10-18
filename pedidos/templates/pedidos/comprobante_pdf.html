@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Comprobante de Pedido #{{ pedido.id }}</title>
+    <style>
+        @page {
+            size: a4 portrait;
+            @frame header_frame {
+                -pdf-frame-content: header_content;
+                left: 50pt; width: 512pt; top: 50pt; height: 50pt;
+            }
+            @frame content_frame {
+                left: 50pt; width: 512pt; top: 110pt; height: 632pt;
+            }
+            @frame footer_frame {
+                -pdf-frame-content: footer_content;
+                left: 50pt; width: 512pt; top: 772pt; height: 20pt;
+            }
+        }
+        body { font-family: 'Helvetica', sans-serif; color: #333; }
+        h1 { color: #0056b3; }
+        .header { text-align: right; font-size: 12px; }
+        .footer { text-align: center; font-size: 10px; color: #777; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total-section { margin-top: 20px; text-align: right; }
+        .total-section td { border: none; }
+    </style>
+</head>
+<body>
+    <div id="header_content" class="header">
+        <h1>El Rincón que No Conoces</h1>
+        <p>Comprobante de Venta</p>
+    </div>
+
+    <div id="footer_content" class="footer">
+        Página <pdf:pagenumber> de <pdf:pagecount>
+    </div>
+
+    <h2>Detalle del Pedido #{{ pedido.id }}</h2>
+    <p><strong>Fecha:</strong> {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</p>
+    <p><strong>Cliente:</strong> {{ pedido.nombre_cliente }}</p>
+    <p><strong>Atendido por:</strong> {{ pedido.usuario.username }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unit.</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detalle in pedido.detalles.all %}
+            <tr>
+                <td>{{ detalle.producto.nombre }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>${{ detalle.precio_unitario|floatformat:2 }}</td>
+                <td>${{ detalle.precio_total|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="total-section">
+        <tr>
+            <td>Subtotal:</td>
+            <td>${{ pedido.subtotal|floatformat:2 }}</td>
+        </tr>
+        <tr>
+            <td>Impuestos (12%):</td>
+            <td>${{ pedido.impuestos|floatformat:2 }}</td>
+        </tr>
+        <tr>
+            <td><strong>Total Pagado:</strong></td>
+            <td><strong>${{ pedido.total|floatformat:2 }}</strong></td>
+        </tr>
+    </table>
+    
+    <p style="text-align: center; margin-top: 40px;">¡Gracias por su compra!</p>
+</body>
+</html>
