@@ -6,7 +6,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Gestión de Usuarios</h1>
-        <a href="{% url 'crear_usuario' %}" class="btn btn-primary">
+        <a href="{% url 'usuarios:crear_usuario' %}" class="btn btn-primary">
             <i class="bi bi-plus-circle-fill me-2"></i>Crear Nuevo Usuario
         </a>
     </div>
@@ -50,16 +50,16 @@
                                 {% endif %}
                             </td>
                             <td class="text-end">
-                                <a href="{% url 'editar_usuario' pk=usuario.pk %}" class="btn btn-sm btn-outline-primary me-2">
+                                <a href="{% url 'usuarios:editar_usuario' pk=usuario.pk %}" class="btn btn-sm btn-outline-primary me-2">
                                     <i class="bi bi-pencil-square"></i> Editar
-                                a>
-                                <a href="{% url 'desactivar_reactivar_usuario' pk=usuario.pk %}" class="btn btn-sm {% if usuario.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                </a>
+                                <a href="{% url 'usuarios:desactivar_reactivar_usuario' pk=usuario.pk %}" class="btn btn-sm {% if usuario.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
                                     {% if usuario.is_active %}
                                         <i class="bi bi-person-x"></i> Desactivar
                                     {% else %}
                                         <i class="bi bi-person-check"></i> Reactivar
                                     {% endif %}
-                                a>
+                                </a>
                             </td>
                         </tr>
                         {% endfor %}

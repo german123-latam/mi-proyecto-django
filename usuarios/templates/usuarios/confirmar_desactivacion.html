@@ -24,7 +24,7 @@
                     
                     <form method="post">
                         {% csrf_token %}
-                        <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary mt-3">No, cancelar</a>
+                        <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-secondary mt-3">No, cancelar</a>
                         <button type="submit" class="btn btn-{% if usuario_objetivo.is_active %}danger{% else %}success{% endif %} mt-3">
                             Sí, {% if usuario_objetivo.is_active %}desactivar{% else %}reactivar{% endif %}
                         </button>

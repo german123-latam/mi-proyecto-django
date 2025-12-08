@@ -1,0 +1,83 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-light">👨‍🍳 Cocina - Comandas Pendientes</h2>
+        <span class="badge bg-warning text-dark fs-6">En vivo</span>
+    </div>
+
+    <div class="row g-4">
+        {% for pedido in pedidos %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card h-100 border-0 shadow-sm {% if pedido.estado == 'Cocinando' %}bg-primary bg-opacity-10{% else %}bg-dark border border-secondary{% endif %}" style="border-radius: 15px;">
+                    
+                    <div class="card-header bg-transparent border-bottom border-secondary d-flex justify-content-between align-items-center">
+                        <h5 class="card-title text-light mb-0">
+                            {% if pedido.mesa %}
+                                🪑 Mesa {{ pedido.mesa.numero }}
+                            {% else %}
+                                🥡 Para Llevar
+                            {% endif %}
+                        </h5>
+                        <span class="badge {% if pedido.estado == 'Cocinando' %}bg-primary{% else %}bg-danger{% endif %}">
+                            {{ pedido.get_estado_display }}
+                        </span>
+                    </div>
+
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">
+                            🕒 Hora: {{ pedido.fecha_creacion|date:"H:i" }} <br>
+                            👤 Mesero: {{ pedido.usuario.username }}
+                        </p>
+                        
+                        <hr class="border-secondary">
+
+                        <ul class="list-group list-group-flush bg-transparent">
+                            {% for detalle in pedido.detalles.all %}
+                                <li class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-center px-0">
+                                    <span>
+                                        <strong class="fs-5 text-warning">{{ detalle.cantidad }}x</strong> 
+                                        {{ detalle.producto.nombre }}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if pedido.observaciones %}
+                            <div class="alert alert-warning mt-3 py-1 px-2 small">
+                                ⚠️ {{ pedido.observaciones }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <form action="{% url 'pedidos:actualizar_estado_cocina' pedido.id %}" method="POST" class="d-grid gap-2">
+                            {% csrf_token %}
+                            
+                            {% if pedido.estado == 'Confirmado' %}
+                                <button type="submit" name="nuevo_estado" value="Cocinando" class="btn btn-outline-warning btn-lg">
+                                    🔥 Empezar a Cocinar
+                                </button>
+                            {% elif pedido.estado == 'Cocinando' %}
+                                <button type="submit" name="nuevo_estado" value="Listo" class="btn btn-success btn-lg">
+                                    ✅ ¡Plato Listo!
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">No hay comandas pendientes 🎉</h3>
+                <p class="text-muted">Tómate un descanso, chef.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    setTimeout(function(){
+       location.reload();
+    }, 30000);
+</script>
+{% endblock %}

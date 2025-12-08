@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Confirmar Cancelación - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0"><i class="bi bi-exclamation-triangle-fill"></i> Confirmar Cancelación</h2>
+                </div>
+                <div class="card-body p-5">
+                    <h3 class="card-title text-center">¿Estás seguro?</h3>
+                    <p class="lead text-center">
+                        Estás a punto de <strong>cancelar el Pedido #{{ pedido.id }}</strong>.
+                    </p>
+                    
+                    <div class="alert alert-warning">
+                        <strong><i class="bi bi-arrow-return-left"></i> ¡Importante!</strong>
+                        <p class="mb-0">Esta acción devolverá todos los productos de este pedido al inventario.</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label">Motivo de la cancelación (Opcional):</label>
+                            <textarea name="motivo" id="motivo" class="form-control" rows="3" placeholder="Ej: El cliente se retiró."></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-center mt-4">
+                            <a href="{% url 'pedidos:editar_pedido' pk=pedido.pk %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle me-2"></i>No, volver
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash-fill me-2"></i>Sí, cancelar pedido
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

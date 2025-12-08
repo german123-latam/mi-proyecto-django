@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">📅 Gestión de Reservas</h2>
+        <a href="{% url 'reservas:crear_reserva' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nueva Reserva
+        </a>
+    </div>
+
+    <h4 class="text-info mb-3">Próximas Citas</h4>
+    <div class="row g-3 mb-5">
+        {% for reserva in reservas_futuras %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card bg-dark border-info h-100 shadow-sm text-white">
+                <div class="card-header border-info d-flex justify-content-between">
+                    <span class="fw-bold">{{ reserva.fecha_reserva|date:"D d M, Y" }}</span>
+                    <span class="badge bg-info text-dark">{{ reserva.fecha_reserva|date:"H:i" }}</span>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title text-uppercase">{{ reserva.nombre_cliente }}</h5>
+                    <p class="card-text mb-1">
+                        <i class="bi bi-people-fill"></i> {{ reserva.cantidad_personas }} Personas <br>
+                        <i class="bi bi-layout-sidebar"></i> Mesa {{ reserva.mesa.numero }}
+                    </p>
+                    {% if reserva.telefono %}
+                    <p class="text-muted small"><i class="bi bi-telephone"></i> {{ reserva.telefono }}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer border-info bg-transparent text-end">
+                    <a href="{% url 'reservas:eliminar_reserva' reserva.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Borrar reserva?');">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary bg-dark text-muted border-secondary">
+                No hay reservas futuras programadas.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h4 class="text-muted mb-3">Historial Reciente</h4>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover border-secondary">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Mesa</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reserva in reservas_pasadas %}
+                <tr>
+                    <td>{{ reserva.fecha_reserva|date:"d/m/Y H:i" }}</td>
+                    <td>{{ reserva.nombre_cliente }}</td>
+                    <td>Mesa {{ reserva.mesa.numero }}</td>
+                    <td>
+                        <span class="badge {% if reserva.estado == 'COMPLETADA' %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ reserva.estado }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

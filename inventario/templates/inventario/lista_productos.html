@@ -4,51 +4,164 @@
 
 {% block content %}
 <div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">Gestión de Inventario</h1>
-        <a href="{% url 'crear_producto' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle-fill me-2"></i>Añadir Nuevo Producto
-        </a>
+    
+    {% csrf_token %} 
+    
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="mb-0">📦 Gestión de Inventario</h1>
+        </div>
+        <div class="col-md-4">
+            <form method="get" action="{% url 'inventario:lista_productos' %}" class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Buscar producto..." value="{{ query|default:'' }}">
+                <button class="btn btn-outline-secondary" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+                {% if query %}
+                    <a href="{% url 'inventario:lista_productos' %}" class="btn btn-outline-danger" title="Limpiar búsqueda">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ total_productos }}</h5>
+                    <p class="mb-0">Total Productos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">${{ total_valor_stock|floatformat:2|default:"0.00" }}</h5>
+                    <p class="mb-0">Valor Total Stock</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="card shadow-sm">
-        <div class="card-body">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Lista de Productos</span>
+            <a href="{% url 'inventario:crear_producto' %}" class="btn btn-sm btn-success">
+                <i class="bi bi-plus-circle-fill"></i> Nuevo
+            </a>
+        </div>
+        <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Nombre del Producto</th>
-                            <th>Descripción</th>
-                            <th>Cantidad (Stock)</th>
-                            <th>Precio Unitario</th>
-                            <th class="text-end">Acciones</th>
+                            <th width="5%">ID</th>
+                            <th width="25%">Producto</th>
+                            <th width="30%">Descripción</th>
+                            <th width="10%" class="text-center">Stock</th>
+                            <th width="10%" class="text-end">Precio Unitario</th>
+                            <th width="10%" class="text-end">Valor Stock</th>
+                            <th width="10%" class="text-end">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for producto in productos %}
-                        <tr>
-                            <td><strong>{{ producto.nombre }}</strong></td>
-                            <td>{{ producto.descripcion|truncatewords:10|default:"-" }}</td>
-                            <td>{{ producto.cantidad }}</td>
-                            <td>${{ producto.precio_unitario|floatformat:2 }}</td>
+                        {% for producto in page_obj %}
+                        <tr class="{% if producto.cantidad == 0 %}table-danger{% elif producto.cantidad < 10 %}table-warning{% endif %}">
+                            <td><small class="text-muted">{{ producto.id }}</small></td>
+                            <td>
+                                <strong>{{ producto.nombre }}</strong>
+                                {% if producto.cantidad == 0 %}
+                                <span class="badge bg-danger ms-2">Agotado</span>
+                                {% elif producto.cantidad < 10 %}
+                                <span class="badge bg-warning ms-2">Poco stock</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ producto.descripcion|truncatewords:8|default:"-" }}</td>
+                            <td class="text-center">
+                                {% if producto.cantidad < 10 %}
+                                <strong class="text-danger">{{ producto.cantidad }}</strong>
+                                {% else %}
+                                {{ producto.cantidad }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end">${{ producto.precio_unitario|floatformat:2 }}</td>
                             <td class="text-end">
-                                <a href="{% url 'editar_producto' pk=producto.pk %}" class="btn btn-sm btn-outline-primary me-2">
-                                    <i class="bi bi-pencil-square"></i> Editar
-                                </a>
-                                <a href="{% url 'eliminar_producto' pk=producto.pk %}" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i> Eliminar
-                                </a>
+                                <strong>${{ producto.valor_stock|floatformat:2 }}</strong>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'inventario:editar_producto' pk=producto.pk %}" class="btn btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-outline-danger" title="Eliminar"
+                                       onclick="confirmarEliminacion('{% url 'inventario:eliminar_producto' pk=producto.pk %}', '{{ producto.nombre }}')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="text-center text-muted">Aún no hay productos registrados en el inventario.</td>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                <p class="mb-0">No hay productos que coincidan con tu búsqueda.</p>
+                                {% if query %}
+                                <a href="{% url 'inventario:lista_productos' %}" class="btn btn-sm btn-primary mt-3">Ver todos</a>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
+        {% if is_paginated %}
+        <div class="card-footer">
+            {% include 'inventario/pagination.html' %}
+        </div>
+        {% endif %}
     </div>
 </div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+function confirmarEliminacion(url, nombreProducto) {
+    event.preventDefault();
+    Swal.fire({
+        title: '¿Desactivar ' + nombreProducto + '?', // <-- Mensaje actualizado
+        text: "El producto ya no aparecerá en la lista, pero se mantendrá en reportes antiguos.", // <-- Mensaje actualizado
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, desactivar', // <-- Mensaje actualizado
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            form.innerHTML = `<input type="hidden" name="csrfmiddlewaretoken" value="${csrfToken}">`;
+            document.body.appendChild(form);
+            form.submit();
+        }
+    });
+}
+</script>
+{% endblock %}
 {% endblock %}

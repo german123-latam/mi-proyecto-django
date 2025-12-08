@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load crispy_forms_tags %} 
 
 {% block title %}{{ titulo }} - {{ block.super }}{% endblock %}
 
@@ -6,78 +7,125 @@
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-lg-10">
-            <h1 class="mb-4">{{ titulo }}</h1>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2">{{ titulo }}</h1>
+                <a href="{% url 'pedidos:lista_pedidos' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
 
             <form method="post">
                 {% csrf_token %}
 
                 <div class="card shadow-sm mb-4">
-                    <div class="card-header"><h5 class="mb-0">Datos Generales</h5></div>
-                    <div class="card-body">{{ form.as_p }}</div>
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> Datos del Pedido</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.nombre_cliente|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.mesa|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                {{ form.observaciones|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {% for hidden in form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+                    </div>
                 </div>
 
-                <div class="card shadow-sm">
-                    <div class="card-header"><h5 class="mb-0">Productos del Pedido</h5></div>
-                    <div class="card-body">
+                <div class="card shadow-sm border-secondary mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-basket"></i> Productos</h5>
+                    </div>
+                    <div class="card-body bg-light">
                         {{ formset.management_form }}
+                        
+                        <div class="row fw-bold mb-2 d-none d-md-flex px-2">
+                            <div class="col-md-6">Producto</div>
+                            <div class="col-md-3">Cantidad</div>
+                            <div class="col-md-2">Acción</div>
+                        </div>
+
                         <div id="detalle-formset">
                             {% for form_detalle in formset %}
-                            <div class="row detalle-form mb-3 align-items-center">
-                                <div class="col-md-6">{{ form_detalle.producto }}</div>
-                                <div class="col-md-3">{{ form_detalle.cantidad }}</div>
-                                <div class="col-md-2">
-                                    {% if form_detalle.instance.pk %}
-                                        {{ form_detalle.DELETE }} <label for="{{ form_detalle.DELETE.id_for_label }}">Eliminar</label>
+                            <div class="row detalle-form mb-2 align-items-center bg-white p-2 rounded shadow-sm border">
+                                <div class="col-md-6">
+                                    {{ form_detalle.producto|as_crispy_field }}
+                                    {% if form_detalle.producto.errors %}
+                                        <div class="text-danger small">{{ form_detalle.producto.errors }}</div>
                                     {% endif %}
                                 </div>
-                                <div style="display:none">{{ form_detalle.id }}</div>
+                                <div class="col-md-3">
+                                    {{ form_detalle.cantidad|as_crispy_field }}
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    {% if form_detalle.instance.pk %}
+                                        <div class="form-check">
+                                            {{ form_detalle.DELETE }}
+                                            <label class="form-check-label text-danger" for="{{ form_detalle.DELETE.id_for_label }}">
+                                                <i class="bi bi-trash"></i> Borrar
+                                            </label>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% for hidden in form_detalle.hidden_fields %}
+                                    {{ hidden }}
+                                {% endfor %}
                             </div>
                             {% endfor %}
                         </div>
-                        <button type="button" id="add-form" class="btn btn-outline-success mt-2">
-                            <i class="bi bi-plus-circle"></i> Añadir Producto
+
+                        <button type="button" id="add-form" class="btn btn-outline-success mt-3 w-100">
+                            <i class="bi bi-plus-circle-dotted"></i> Añadir otro producto
                         </button>
                     </div>
                 </div>
                 
-                <div class="mt-4 d-flex justify-content-between align-items-center">
-                    <div>
-                        {% if form.instance.pk and form.instance.estado == 'Borrador' %}
-                        <button type="submit" name="accion" value="confirmar" class="btn btn-warning">
-                            <i class="bi bi-check-lg"></i> Confirmar Pedido
+                <div class="d-flex justify-content-end gap-2 mb-5">
+                    <a href="{% url 'pedidos:lista_pedidos' %}" class="btn btn-secondary">Cancelar</a>
+
+                    <button type="submit" name="accion" value="guardar_borrador" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Guardar Borrador
+                    </button>
+
+                    {% if not form.instance.pk or form.instance.estado == 'Borrador' %}
+                        <button type="submit" name="accion" value="confirmar" class="btn btn-warning fw-bold text-dark">
+                            <i class="bi bi-send-check"></i> Enviar a Cocina
                         </button>
-                        {% endif %}
-                        
-                        {% if form.instance.estado == 'Confirmado' %}
-                        <a href="{% url 'cancelar_pedido' pk=form.instance.pk %}" class="btn btn-danger me-2">
-                            <i class="bi bi-x-circle"></i> Cancelar Pedido
+                    {% endif %}
+
+                    {% if form.instance.estado == 'Confirmado' or form.instance.estado == 'Cocinando' or form.instance.estado == 'Listo' %}
+                        <a href="{% url 'pedidos:registrar_pago' pk=form.instance.pk %}" class="btn btn-success">
+                            <i class="bi bi-currency-dollar"></i> Pagar
                         </a>
-                        <a href="{% url 'registrar_pago' pk=form.instance.pk %}" class="btn btn-success">
-                            <i class="bi bi-cash-coin"></i> Registrar Pago
+                        <a href="{% url 'pedidos:cancelar_pedido' pk=form.instance.pk %}" class="btn btn-danger">
+                            <i class="bi bi-x-circle"></i> Cancelar
                         </a>
-                        {% endif %}
-                    </div>
-                    
-                    <div>
-                        <a href="{% url 'lista_pedidos' %}" class="btn btn-secondary me-2">Cancelar</a>
-                        <button type="submit" name="accion" value="guardar_borrador" class="btn btn-primary">
-                            <i class="bi bi-save-fill me-2"></i>Guardar
-                        </button>
-                    </div>
+                    {% endif %}
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<div id="empty-form" class="row detalle-form mb-3 align-items-center" style="display: none;">
-    <div class="col-md-6">{{ formset.empty_form.producto }}</div>
-    <div class="col-md-3">{{ formset.empty_form.cantidad }}</div>
-    <div class="col-md-2"></div>
+<div id="empty-form" class="row detalle-form mb-2 align-items-center bg-white p-2 rounded shadow-sm border" style="display: none;">
+    <div class="col-md-6">{{ formset.empty_form.producto|as_crispy_field }}</div>
+    <div class="col-md-3">{{ formset.empty_form.cantidad|as_crispy_field }}</div>
+    <div class="col-md-2 text-center">
+        <span class="text-muted small">Nuevo</span>
+    </div>
 </div>
 
 <script>
-// (El script de JavaScript permanece igual)
 document.addEventListener('DOMContentLoaded', function() {
     const addFormButton = document.getElementById('add-form');
     const formsetContainer = document.getElementById('detalle-formset');
@@ -89,12 +137,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
     addFormButton.addEventListener('click', function() {
         const newForm = emptyFormTemplate.cloneNode(true);
-        newForm.style.display = 'flex';
+        newForm.style.display = 'flex'; // Importante para que se vea
         const formIndex = parseInt(totalFormsInput.value);
 
-        newForm.querySelectorAll('input, select, textarea').forEach(function(input) {
-            input.name = input.name.replace('__prefix__', formIndex);
-            input.id = input.id.replace('__prefix__', formIndex);
+        newForm.querySelectorAll('input, select, textarea, label').forEach(function(element) {
+            if (element.name) {
+                element.name = element.name.replace('__prefix__', formIndex);
+            }
+            if (element.id) {
+                element.id = element.id.replace('__prefix__', formIndex);
+            }
+            if (element.htmlFor) {
+                element.htmlFor = element.htmlFor.replace('__prefix__', formIndex);
+            }
         });
 
         formsetContainer.appendChild(newForm);

@@ -1,9 +1,10 @@
-# pedidos/forms.py (ACTUALIZADO Y LIMPIO)
+# pedidos/forms.py (VERSIÓN DEFINITIVA FUSIONADA)
 
 from django import forms
 from django.forms import inlineformset_factory
-# --- MEJORA: Unificamos la importación de modelos en una sola línea ---
 from .models import Pedido, DetallePedido, Pago
+# 1. IMPORTAMOS EL MODELO PRODUCTO PARA FILTRAR
+from inventario.models import Producto 
 
 class PedidoForm(forms.ModelForm):
     """
@@ -11,11 +12,12 @@ class PedidoForm(forms.ModelForm):
     """
     class Meta:
         model = Pedido
-        fields = ['nombre_cliente', 'observaciones']
+        fields = ['nombre_cliente', 'mesa', 'observaciones']
         widgets = {
             'nombre_cliente': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': 'Nombre del cliente para el pedido'}
             ),
+            'mesa': forms.Select(attrs={'class': 'form-select'}),
             'observaciones': forms.Textarea(
                 attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Anotaciones especiales para la cocina...'}
             ),
@@ -36,6 +38,13 @@ class DetallePedidoForm(forms.ModelForm):
             'producto': forms.Select(attrs={'class': 'form-select'}),
             'cantidad': forms.NumberInput(attrs={'class': 'form-control', 'min': '1'}),
         }
+
+    # 2. AGREGAMOS ESTE MÉTODO MÁGICO PARA FILTRAR EL STOCK
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Solo mostramos productos activos Y con stock mayor a 0
+        # Así evitas el error de "pedir lo que no hay"
+        self.fields['producto'].queryset = Producto.objects.filter(esta_activo=True, cantidad__gt=0)
 
 DetallePedidoFormSet = inlineformset_factory(
     Pedido,

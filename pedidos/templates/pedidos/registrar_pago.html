@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
-
-{% block title %}Registrar Pago - {{ block.super }}{% endblock %}
+{% load crispy_forms_tags %} {% block title %}Registrar Pago - {{ block.super }}{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -18,9 +17,9 @@
 
                     <form method="post">
                         {% csrf_token %}
-                        {{ form.as_p }}
+                        {{ form|crispy }}
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                            <a href="{% url 'editar_pedido' pk=pedido.pk %}" class="btn btn-secondary me-md-2">Volver al Pedido</a>
+                            <a href="{% url 'pedidos:editar_pedido' pk=pedido.pk %}" class="btn btn-secondary me-md-2">Volver al Pedido</a>
                             <button type="submit" class="btn btn-success">
                                 <i class="bi bi-check-circle-fill me-2"></i>Confirmar Pago
                             </button>

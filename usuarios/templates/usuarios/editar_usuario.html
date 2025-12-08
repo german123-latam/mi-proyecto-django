@@ -1,6 +1,5 @@
 {% extends 'base.html' %}
-
-{% block title %}Editar Usuario - {{ block.super }}{% endblock %}
+{% load crispy_forms_tags %} {% block title %}Editar Usuario - {{ block.super }}{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -13,12 +12,13 @@
                 <div class="card-body">
                     <form method="post">
                         {% csrf_token %}
-                        {{ form.as_p }}
+                        {{ form|crispy }}
+                        
                         <div class="alert alert-warning mt-3" role="alert">
                             <strong>Nota:</strong> La gestión de contraseñas (creación y reseteo) se maneja por separado.
                         </div>
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                            <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-secondary me-md-2">Cancelar</a>
                             <button type="submit" class="btn btn-primary">
                                <i class="bi bi-check-circle-fill me-2"></i>Actualizar Usuario
                             </button>

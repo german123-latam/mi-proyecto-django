@@ -1,44 +1,82 @@
 {% extends 'base.html' %}
-
 {% block title %}Iniciar Sesión{% endblock %}
 
-{% block content %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white text-center">
-                    <h4>El Rincón que No Conoces</h4>
-                    <p class="mb-0">Inicio de Sesión</p>
-                </div>
-                <div class="card-body">
+{% block body_class %}login-bg is-login-page{% endblock %}
 
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">
+{% block content %}
+{% with is_login_page=True %}
+<div class="container d-flex flex-column justify-content-center align-items-center" style="min-height: 100vh;">
+    
+    <div class="col-md-5 col-lg-4">
+        
+        <div class="text-center mb-4">
+            <div class="d-inline-block p-3 rounded-circle mb-3" style="background: rgba(59, 130, 246, 0.2); backdrop-filter: blur(5px);">
+                <i class="bi bi-shop text-primary display-4"></i>
+            </div>
+            <h2 class="fw-bold text-white text-shadow">Bienvenido</h2>
+            <p class="text-light opacity-75">Sistema de Gestión de Restaurante</p>
+        </div>
+
+        <div class="card border-0 shadow-lg" style="background: rgba(22, 27, 34, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1);">
+            <div class="card-body p-4 p-md-5">
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger bg-danger bg-opacity-25 border-0 text-white d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-3"></i>
+                        <div>
                             {% for error in form.non_field_errors %}
-                                {{ error }}
+                                {{ error }}<br>
                             {% endfor %}
                         </div>
-                    {% endif %}
+                    </div>
+                {% endif %}
 
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label for="id_username" class="form-label">Usuario</label>
-                            <input type="text" name="username" class="form-control" id="id_username" required>
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_username" class="form-label text-light small fw-bold text-uppercase ls-1">Usuario</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0 bg-dark bg-opacity-50 text-light border-secondary"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" name="username" class="form-control border-start-0 ps-0 bg-dark bg-opacity-50" id="id_username" placeholder="Ingresa tu usuario" required style="border-left: none;">
                         </div>
-                        <div class="mb-3">
-                            <label for="id_password" class="form-label">Contraseña</label>
-                            <input type="password" name="password" class="form-control" id="id_password" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label text-light small fw-bold text-uppercase ls-1">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0 bg-dark bg-opacity-50 text-light border-secondary"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" name="password" class="form-control border-start-0 ps-0 bg-dark bg-opacity-50" id="id_password" placeholder="••••••••" required style="border-left: none;">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Ingresar</button>
-                    </form>
-                </div>
-                <div class="card-footer text-center">
-                    <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a>
-                </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        <button type="submit" class="btn btn-primary py-3 fw-bold shadow-sm text-uppercase">
+                            Ingresar
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer bg-transparent border-0 text-center py-3">
+                <a href="{% url 'password_reset' %}" class="text-decoration-none text-light opacity-75 small hover-highlight">
+                    ¿Olvidaste tu contraseña?
+                </a>
             </div>
         </div>
+        
     </div>
 </div>
+
+<style>
+    /* Ajustes finos solo para el login */
+    .ls-1 { letter-spacing: 1px; }
+    .text-shadow { text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    
+    .input-group-text { border-color: rgba(255,255,255,0.1) !important; }
+    .form-control { border-color: rgba(255,255,255,0.1) !important; }
+    .form-control:focus { border-color: var(--accent-color) !important; box-shadow: none; }
+    
+    .hover-highlight:hover { color: white !important; opacity: 1 !important; text-decoration: underline !important; }
+</style>
+{% endwith %}
 {% endblock %}

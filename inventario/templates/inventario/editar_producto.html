@@ -6,20 +6,48 @@
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-md-8">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
             <div class="card shadow-sm">
                 <div class="card-header">
-                    <h2 class="mb-0">Editando a "{{ producto.nombre }}"</h2>
+                    <h2 class="mb-0"><i class="bi bi-pencil-square"></i> Editar Producto</h2>
                 </div>
                 <div class="card-body">
-                    <form method="post">
+                    <div class="alert alert-info">
+                        <strong>Producto ID:</strong> {{ producto.id }} | 
+                        <strong>Última act.:</strong> {{ producto.fecha_actualizacion|timesince }} atrás
+                    </div>
+
+                    <form method="post" novalidate>
                         {% csrf_token %}
-                        
-                        {{ form.as_p }}
+                        {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                <span class="text-danger">*</span>
+                                {% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="invalid-feedback d-block">{{ field.errors.as_text }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
                         
                         <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                            <a href="{% url 'lista_productos' %}" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <a href="{% url 'inventario:lista_productos' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle-fill me-2"></i>Actualizar Producto
+                                <i class="bi bi-save"></i> Actualizar Producto
                             </button>
                         </div>
                     </form>

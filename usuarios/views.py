@@ -1,4 +1,4 @@
-# usuarios/views.py (COMPLETO CON MÉTODO ALTERNATIVO)
+# usuarios/views.py
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
@@ -6,8 +6,8 @@ from django.contrib.auth.models import User
 from .forms import UserForm
 from auditoria.utils import registrar_accion
 from django.contrib import messages
-import secrets  # <-- 1. Importamos el módulo secrets
-import string   # <-- 2. Importamos el módulo string
+import secrets
+import string
 
 @login_required
 @permission_required('auth.view_user', raise_exception=True)
@@ -23,20 +23,25 @@ def crear_usuario(request):
         if form.is_valid():
             user = form.save(commit=False)
             
-            # --- ¡AQUÍ ESTÁ EL NUEVO MÉTODO! ---
-            # 3. Creamos un alfabeto con letras, números y símbolos
+            # --- Generar y setear la contraseña ---
             alphabet = string.ascii_letters + string.digits + string.punctuation
-            # 4. Generamos una contraseña segura de 12 caracteres usando ese alfabeto
             password = ''.join(secrets.choice(alphabet) for i in range(12))
-            
             user.set_password(password)
+            
+            # --- Guardar el usuario ---
             user.save()
-            form.save_m2m() 
+            
+            # --- ⭐ CORRECCIÓN: Asignar el rol manualmente ---
+            # (Esto se salta cuando usamos commit=False, así que lo hacemos aquí)
+            rol_seleccionado = form.cleaned_data['rol']
+            user.groups.add(rol_seleccionado)
+            # --- Fin de la corrección ---
             
             messages.success(request, f'Usuario "{user.username}" creado con éxito. Contraseña temporal: {password}')
             
             registrar_accion(request.user, 'CREAR', 'Usuarios', f'Se creó el usuario {user.username}')
-            return redirect('lista_usuarios')
+            # ⭐ CORREGIDO: Namespace
+            return redirect('usuarios:lista_usuarios')
     else:
         form = UserForm()
     
@@ -49,10 +54,11 @@ def editar_usuario(request, pk):
     if request.method == 'POST':
         form = UserForm(request.POST, instance=usuario_a_editar)
         if form.is_valid():
-            form.save()
+            form.save() # <-- Esto funciona perfecto gracias a tu UserForm.save()
             messages.success(request, f'Usuario "{usuario_a_editar.username}" actualizado correctamente.')
             registrar_accion(request.user, 'EDITAR', 'Usuarios', f'Se editó el usuario {usuario_a_editar.username}')
-            return redirect('lista_usuarios')
+            # ⭐ CORREGIDO: Namespace
+            return redirect('usuarios:lista_usuarios')
     else:
         form = UserForm(instance=usuario_a_editar)
     
@@ -69,6 +75,7 @@ def desactivar_reactivar_usuario(request, pk):
         accion = "Desactivó" if not usuario_objetivo.is_active else "Reactivó"
         messages.info(request, f'Se {accion.lower()} al usuario "{usuario_objetivo.username}".')
         registrar_accion(request.user, accion.upper(), 'Usuarios', f'Se {accion.lower()} al usuario {usuario_objetivo.username}')
-        return redirect('lista_usuarios')
+        # ⭐ CORREGIDO: Namespace
+        return redirect('usuarios:lista_usuarios')
 
     return render(request, 'usuarios/confirmar_desactivacion.html', {'usuario_objetivo': usuario_objetivo})

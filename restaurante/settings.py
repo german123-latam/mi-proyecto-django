@@ -31,6 +31,7 @@ INSTALLED_APPS = [
 
     # Terceros
     'crispy_forms',
+    'crispy_bootstrap5',
     'axes',
 
     # Apps locales
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     'inventario',
     'auditoria',
     'reportes',
+    'reservas',
 ]
 
 # =======================
@@ -178,7 +180,8 @@ DEFAULT_FROM_EMAIL = 'no-reply@elrincon.local'
 # =======================
 # CRISPY FORMS
 # =======================
-CRISPY_TEMPLATE_PACK = 'bootstrap4'
+CRISPY_TEMPLATE_PACK = 'bootstrap5'
+CRISPY_ALLOWED_TEMPLATE_PACKS = ('bootstrap5',)
 
 # =======================
 # CAMPOS Y MODELOS

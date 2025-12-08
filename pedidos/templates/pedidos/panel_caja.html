@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-light">💰 Caja - Cobros Pendientes</h2>
+        <span class="badge bg-success text-dark fs-6">Turno Abierto</span>
+    </div>
+
+    <div class="row g-4">
+        {% for pedido in pedidos %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card bg-dark border-success h-100 shadow-sm">
+                    
+                    <div class="card-header bg-transparent border-success d-flex justify-content-between align-items-center">
+                        <h5 class="card-title text-success mb-0">
+                            💲 Total: ${{ pedido.total }}
+                        </h5>
+                        <span class="badge bg-light text-dark">
+                            {{ pedido.get_estado_display }}
+                        </span>
+                    </div>
+
+                    <div class="card-body text-white">
+                        <h5 class="card-title">Mesa: {{ pedido.mesa.numero|default:"Barra" }}</h5>
+                        <p class="mb-1"><strong>Cliente:</strong> {{ pedido.nombre_cliente }}</p>
+                        <p class="mb-3 small text-muted">Mesero: {{ pedido.usuario.username }}</p>
+                        
+                        <div class="bg-secondary bg-opacity-25 p-2 rounded">
+                            <ul class="list-unstyled mb-0 small">
+                                {% for detalle in pedido.detalles.all %}
+                                    <li>{{ detalle.cantidad }}x {{ detalle.producto.nombre }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <a href="{% url 'pedidos:registrar_pago' pk=pedido.pk %}" class="btn btn-success w-100 btn-lg">
+                            <i class="bi bi-cash-coin"></i> COBRAR AHORA
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">No hay cobros pendientes 🤑</h3>
+                <p class="text-muted small">Espera a que el chef termine los platos.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+<script>
+    setTimeout(function(){
+       location.reload();
+    }, 15000);
+</script>
+{% endblock %}
